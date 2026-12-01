@@ -2,6 +2,12 @@
 
 Treadmill Wizard to aplikacja na macOS do monitorowania treningów i sterowania bieżnią Gymtek z modułem Bluetooth FTMS (FitShow). W głównym oknie zobaczysz osobno wyniki z dzisiaj i z bieżącej sesji.
 
+## Pobierz aplikację
+
+Na [stronie wydania v1.0.0](https://github.com/cbiele2000/treadmill-wizard/releases/tag/v1.0.0) znajdziesz w sekcji **Assets** plik `Treadmill-Wizard-1.0.0-macOS-arm64.dmg` dla Maców z Apple Silicon. Repozytorium jest prywatne, więc zaloguj się na konto GitHub z dostępem.
+
+Otwórz DMG w Finderze i przeciągnij **Treadmill Wizard** na ikonę **Applications (Aplikacje)**. W informacjach o wydaniu znajdziesz też wskazówki dotyczące pierwszego uruchomienia paczki testowej.
+
 ## Co możesz zrobić
 
 - **Monitorować trening** — sprawdzaj prędkość, kroki, dystans i czas ruchu. Aplikacja automatycznie zapisuje sesję, gdy wykryje ruch pasa.
