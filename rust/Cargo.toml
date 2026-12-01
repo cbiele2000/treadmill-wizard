@@ -1,0 +1,30 @@
+[package]
+name = "gymtek"
+version = "1.0.0"
+edition = "2024"
+description = "Gymtek Desktop — FTMS treadmill companion for macOS"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow"] }
+btleplug = "0.11"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+futures = "0.3"
+uuid = "1"
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.37", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+plist = "1"
+tray-icon = "0.21"
+rfd = "0.15"
+csv = "1"
+rust_xlsxwriter = "0.90"
+fs2 = "0.4"
+tempfile = "3"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+strip = true
+lto = "thin"

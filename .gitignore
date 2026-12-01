@@ -1,0 +1,24 @@
+# Local editor and macOS files
+.idea/
+.DS_Store
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build outputs and local application data
+/target/
+/dist/
+*.app/
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+telemetry-*.csv
+settings.json
+.env
+.env.*
+!.env.example
