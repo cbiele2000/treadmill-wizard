@@ -1,53 +1,46 @@
-# Treadmill Wizard na macOS
+# Treadmill Wizard on macOS
 
-Instrukcja kompilacji, podłączenia bieżni i testowania aplikacji. [Opis funkcji](../README.md) znajduje się na stronie głównej repozytorium. Treadmill Wizard korzysta z Rust, egui/eframe, CoreBluetooth i SQLite.
+This guide covers building, connecting and testing the app. See the [main README](../README.md) for features and treadmill compatibility. Treadmill Wizard uses Rust, egui/eframe, CoreBluetooth and SQLite.
 
-## Kompilacja na Macu krok po kroku
+## Build on macOS
 
-1. Narzędzia Apple (jednorazowo):
+1. Install the Xcode Command Line Tools if needed:
 
    ```sh
    xcode-select --install
    ```
 
-   Jeśli system informuje, że są już zainstalowane, przejdź dalej. Pełny Xcode nie jest potrzebny.
-
-2. Rust i Cargo z oficjalnego instalatora https://rust-lang.org/install (jednorazowo):
+2. Install Rust and Cargo using the [official Rust installer](https://rust-lang.org/install). Open a new shell or load the Cargo environment and check the installation:
 
    ```sh
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
-   sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable
    source "$HOME/.cargo/env"
    cargo --version
    ```
 
-3. W katalogu głównym sklonowanego repozytorium wpisz:
+3. From the root of the checkout, build the app:
 
    ```sh
    cd rust
    ./scripts/build-macos.sh
    ```
 
-   Pierwsza kompilacja pobiera biblioteki; kolejne wykorzystują pamięć podręczną. `Cargo.lock` jest dołączony, a skrypt używa `--locked`.
+   The script uses `Cargo.lock` via `--locked` and builds for the Mac's architecture. The first build downloads dependencies.
 
-4. Uruchom aplikację:
+4. Open the app or copy it to Applications:
 
    ```sh
    open "dist/Treadmill Wizard.app"
    ```
 
-   Możesz skopiować `dist/Treadmill Wizard.app` do katalogu Aplikacje. Skrypt buduje paczkę dla architektury Maca, na którym jest uruchamiany.
+## First connection
 
-## Pierwsze połączenie
+Close FitShow if it is connected to the treadmill. In **Settings**, check the Bluetooth name (the default is `FS-23AC47`), then connect. Enable computer controls and choose a starting speed if you want to control the treadmill from the app. START runs without a confirmation dialog.
 
-Zamknij FitShow, jeśli jest połączony z bieżnią. W ustawieniach sprawdź nazwę bieżni (domyślnie `FS-23AC47`), zaznacz sterowanie z komputera, połącz urządzenie i wybierz prędkość START. Nie pojawia się dodatkowy dialog potwierdzania START.
+If macOS asks for Bluetooth access, allow Treadmill Wizard. You can change this later in **System Settings → Privacy & Security → Bluetooth**. The `.app` bundle declares the Bluetooth permission under its own identifier. A development run via `cargo run` may attribute the permission to Terminal.
 
-Przy pierwszej próbie połączenia macOS może zapytać o Bluetooth. Zezwól aplikacji Treadmill Wizard. Jeśli odmówisz, zmień zgodę w Ustawienia systemowe → Prywatność i ochrona → Bluetooth. Uruchamianie przez `.app` zapewnia właściwy identyfikator i deklarację uprawnienia; `cargo run` jest przeznaczone głównie do rozwoju i może przypisać zgodę Terminalowi.
+## Local data
 
-## Dane lokalne
-
-Treadmill Wizard zapisuje dane w tym katalogu:
-
+Treadmill Wizard stores data here:
 
 ```text
 ~/Library/Application Support/Gymtek Rust/
@@ -57,13 +50,15 @@ Treadmill Wizard zapisuje dane w tym katalogu:
     telemetry-*.csv
 ```
 
-Opcjonalny `GYMTEK_DATA_DIR=/pełna/ścieżka` wskazuje inny katalog danych i wyłącza automatyczny import. Blokada pliku zapobiega uruchomieniu dwóch instancji na tej samej bazie.
+Set `GYMTEK_DATA_DIR=/absolute/path` to use a different data directory and skip automatic import. A lock file prevents two app instances from using the same data directory.
 
-### Import danych z Gymtek Desktop
+### Import from Gymtek Desktop
 
-Jeśli na Macu zostały dane Gymtek Desktop, przy pierwszym uruchomieniu Treadmill Wizard może skopiować bazę `~/GymtekFTMS_logs/workouts.sqlite3` i odczytać ustawienia z `~/Library/Preferences/com.gymtekftms.GymtekDesktop.plist`. Przed importem zamknij Gymtek Desktop, aby zakończył zapis sesji. Zaimportowane dane są odtąd zapisywane w katalogu Treadmill Wizard.
+With the default data directory, Treadmill Wizard can copy the existing `~/GymtekFTMS_logs/workouts.sqlite3` database and read preferences from `~/Library/Preferences/com.gymtekftms.GymtekDesktop.plist` during initial setup. Close Gymtek Desktop before importing so it can finish saving the workout. Treadmill Wizard stores subsequent changes in its own data directory.
 
-## Testowanie i rozwój
+## Development and testing
+
+Run these commands from `rust/`:
 
 ```sh
 cargo test --locked
@@ -71,9 +66,7 @@ cargo run --locked -- --demo
 cargo run --locked -- --smoke-test
 ```
 
-`--demo` pokazuje przykładowe wartości, używa katalogu tymczasowego i nie łączy się przez Bluetooth. `--smoke-test` używa oddzielnych danych tymczasowych, bez Bluetooth, uruchamia okno na 3 sekundy i kończy proces. Oba tryby nie odczytują historii użytkownika.
-
-Dodatkowo:
+Demo and smoke-test modes use temporary data and skip Bluetooth. Demo mode shows sample workouts. Smoke-test mode opens the window for about three seconds and exits.
 
 ```sh
 rustup component add rustfmt clippy
@@ -85,26 +78,24 @@ GYMTEK_PREVIEW_THEME=light GYMTEK_PREVIEW=history cargo run --locked -- --smoke-
 GYMTEK_PREVIEW_THEME=original GYMTEK_PREVIEW_LANGUAGE=pl GYMTEK_PREVIEW=settings cargo run --locked -- --smoke-test --demo
 ```
 
-Testy obejmują kontrast palet, przełączanie motywów i reakcję na zmianę motywu systemu, zapis wszystkich opcji, a także rzeczywiste przykłady pakietów FTMS, kroki uzupełniające, brakujące dane, sesje START/STOP, reset licznika, północ, import historii, ustawienia, CSV/XLSX oraz sekwencję potwierdzeń FTMS. Testy nie zastępują próby z fizyczną bieżnią; sterowanie silnikiem w nowej implementacji wymaga jeszcze takiego sprawdzenia.
+`GYMTEK_SMOKE_QUIT=1` exercises the Quit menu action through its regular event channel. The three-second automatic exit is disabled for this test.
 
-## Paczka i ograniczenia wydania
+Tests cover theme contrast and switching, settings, captured FTMS packets, missing data, workout boundaries, counter resets, midnight rollover, history import, CSV and XLSX export, and FTMS command acknowledgements. Verify control behavior with the physical treadmill when testing a new model.
 
-`build-macos.sh` tworzy `dist/Treadmill Wizard.app`, dołącza ikonę oraz opis dostępu do Bluetooth i podpisuje aplikację lokalnie (ad-hoc). Nie jest to podpis Developer ID ani notaryzacja Apple. Do publicznego rozpowszechniania potrzebne są osobne podpisanie i notaryzacja.
+## Packaging and platform support
 
-Nie zweryfikowano wersji Windows/Linux. Ten etap obejmuje macOS. STOP w programie nie zastępuje fizycznego wyłącznika, a rozłączenie lub zakończenie aplikacji nie zatrzymuje pasa.
+`build-macos.sh` creates `dist/Treadmill Wizard.app` with its icon and Bluetooth permission declaration, and applies an ad hoc signature. For distribution with Developer ID and Apple notarization, use a separate signing and notarization workflow.
 
-## Struktura
+This release targets macOS. Use the physical emergency stop when needed. Disconnecting or quitting the app does not stop the belt.
 
-- `src/app.rs` — interfejs i koordynacja.
-- `src/design.rs` — czcionki, palety, wspólny wygląd kontrolek i formatowanie wartości.
-- `src/ble.rs` — połączenie CoreBluetooth, powiadomienia, diagnostyka.
-- `src/control.rs` — kolejka komend, potwierdzenia i rozruch.
-- `src/ftms.rs` — dekoder i integracja dystansu.
-- `src/store.rs` — SQLite, sesje, dzienne sumy i import.
-- `src/tray.rs` — pasek menu macOS.
-- `src/config.rs` — ustawienia i import preferencji Gymtek Desktop.
-- `src/export.rs` — eksport CSV/XLSX.
+## Source layout
 
-Nazwa aplikacji to Treadmill Wizard. Identyfikator macOS i katalog danych `Gymtek Rust` pozostają dotychczasowe, dzięki czemu ustawienia, historia i tożsamość uprawnień Bluetooth są zachowane.
-
-`GYMTEK_SMOKE_QUIT=1` sprawdza wyjście przez ten sam kanał zdarzeń i identyfikator co pozycja menu „Zakończ”. Wyłącza automatyczne zamknięcie testowe po 3 s; test musi sam zakończyć się przez obsługę menu.
+- `src/app.rs` — user interface and app logic
+- `src/design.rs` — fonts, themes and number formatting
+- `src/ble.rs` — CoreBluetooth connection, notifications and diagnostics
+- `src/control.rs` — FTMS command queue, acknowledgements and startup
+- `src/ftms.rs` — FTMS decoding and distance estimation
+- `src/store.rs` — SQLite, workouts, daily totals and import
+- `src/tray.rs` — macOS menu bar
+- `src/config.rs` — settings and Gymtek Desktop preferences import
+- `src/export.rs` — CSV and XLSX export
