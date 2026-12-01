@@ -4,6 +4,8 @@
 
 Treadmill Wizard to aplikacja na macOS do monitorowania treningów i sterowania bieżnią przez Bluetooth. W głównym oknie zobaczysz osobno wyniki z dzisiaj i z bieżącej sesji.
 
+![Główne okno Treadmill Wizard w trybie demo](docs/treadmill-wizard-dashboard.png)
+
 ## Zgodność z bieżniami
 
 Aplikację opracowano i testowano z bieżnią Gymtek z modułem Bluetooth FTMS (FitShow). **Inne bieżnie udostępniające FTMS przez Bluetooth Low Energy również mogą działać.** Zgodność z innymi modelami wymaga potwierdzenia. Do zapisu treningu potrzebna jest charakterystyka FTMS Treadmill Data. START, STOP i zmiana prędkości zależą od poleceń, które bieżnia obsługuje przez FTMS Control Point.

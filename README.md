@@ -4,6 +4,8 @@
 
 Treadmill Wizard is a macOS app for tracking workouts and controlling a treadmill over Bluetooth. The dashboard shows today's totals alongside your current workout.
 
+![Treadmill Wizard dashboard in demo mode](docs/treadmill-wizard-dashboard.png)
+
 ## Treadmill compatibility
 
 The app was developed and tested with a Gymtek treadmill using the FitShow Bluetooth FTMS module. **Other treadmills that expose FTMS over Bluetooth Low Energy may also work.** Compatibility with other models has yet to be verified. Workout tracking requires the FTMS Treadmill Data characteristic. START, STOP and speed changes depend on which commands the treadmill supports through its FTMS Control Point.
