@@ -1,6 +1,6 @@
-# Treadmill Wizard — Rust / macOS
+# Treadmill Wizard na macOS
 
-Samodzielna aplikacja Rust do bieżni Gymtek z modułem FitShow FTMS. Nie wymaga Pythona, PyQt ani Node.js. Interfejs: egui/eframe, Bluetooth: btleplug/CoreBluetooth, historia: SQLite, pasek menu: tray-icon/AppKit.
+Instrukcja kompilacji, podłączenia bieżni i testowania aplikacji. [Opis funkcji](../README.md) znajduje się na stronie głównej repozytorium. Treadmill Wizard korzysta z Rust, egui/eframe, CoreBluetooth i SQLite.
 
 ## Kompilacja na Macu krok po kroku
 
@@ -36,39 +36,18 @@ Samodzielna aplikacja Rust do bieżni Gymtek z modułem FitShow FTMS. Nie wymaga
    open "dist/Treadmill Wizard.app"
    ```
 
-   Możesz skopiować `dist/Treadmill Wizard.app` do katalogu Aplikacje. Kompilacja tworzy aplikację dla architektury aktualnego Maca (na tym Macu: Apple Silicon/arm64), nie uniwersalną paczkę Intel + ARM.
+   Możesz skopiować `dist/Treadmill Wizard.app` do katalogu Aplikacje. Skrypt buduje paczkę dla architektury Maca, na którym jest uruchamiany.
 
 ## Pierwsze połączenie
 
-Zakończ wersję Python przez jej menu „Zakończ Gymtek Desktop” i zamknij FitShow przed połączeniem wersji Rust. W ustawieniach sprawdź nazwę bieżni (domyślnie `FS-23AC47`), zaznacz sterowanie z komputera, połącz urządzenie i wybierz prędkość START. Nie pojawia się dodatkowy dialog potwierdzania START.
+Zamknij FitShow, jeśli jest połączony z bieżnią. W ustawieniach sprawdź nazwę bieżni (domyślnie `FS-23AC47`), zaznacz sterowanie z komputera, połącz urządzenie i wybierz prędkość START. Nie pojawia się dodatkowy dialog potwierdzania START.
 
 Przy pierwszej próbie połączenia macOS może zapytać o Bluetooth. Zezwól aplikacji Treadmill Wizard. Jeśli odmówisz, zmień zgodę w Ustawienia systemowe → Prywatność i ochrona → Bluetooth. Uruchamianie przez `.app` zapewnia właściwy identyfikator i deklarację uprawnienia; `cargo run` jest przeznaczone głównie do rozwoju i może przypisać zgodę Terminalowi.
 
-## Funkcje
+## Dane lokalne
 
-- Odczyt FTMS `2ACD`, w tym pakiety uzupełniające bez pola prędkości i rozszerzenie kroków Gymtek bit 13.
-- START, STOP, zmiana prędkości, zakres odczytywany z bieżni, skróty 2 / 2,5 / 3 km/h. Przed ruchem skrót zapamiętuje prędkość START; podczas ruchu wysyła zmianę.
-- Potwierdzenia FTMS przed kolejną komendą, limit oczekiwania na odpowiedź, anulowanie rozruchu po STOP. Po starcie ponowne zadanie prędkości, jeśli firmware bieżni najpierw ustawi 1 km/h.
-- Dzisiejsze kroki, dystans i czas oraz osobno bieżący trening. Zatrzymanie kończy trening, wynik zostaje do kolejnego rozpoczęcia ruchu.
-- Historia, tydzień/miesiąc/7 dni/30 dni/całość, dzienne słupki z czasem, dystansem i krokami, szczegóły sesji.
-- Eksport wybranego okresu do CSV i **Excel `.xlsx`**. To świadoma zmiana względem starego formatu `.xls` w Pythonie. Nie zapisujemy plików udających XLS.
-- SQLite, odzyskiwanie przerwanych sesji, rozdzielenie dziennych sum o północy, szacowanie dystansu i kroków przy braku czujnika.
-- Dzienny cel kroków i dźwięk przy jego przekroczeniu, najwyżej raz na dzień.
-- Polski i angielski, zmiana po zapisaniu bez restartu; motywy oryginalny, jasny, ciemny, systemowy.
-- Start zminimalizowany, automatyczne połączenie, zapamiętane odblokowanie sterowania.
-- Tekstowe statystyki na pasku menu: maksymalnie 3 z 6, bez ikon i etykiet. Lewy przycisk pokazuje/ukrywa okno, prawy otwiera menu. Zamknięcie okna chowa aplikację; zakończenie przez menu „Quit Treadmill Wizard”.
-- Statyczny ekran startowy przez 2 sekundy; pomijany przy starcie zminimalizowanym.
-- Dziennik aplikacji i pliki CSV z surową telemetrią BLE w folderze danych.
+Treadmill Wizard zapisuje dane w tym katalogu:
 
-Interfejs korzysta z kompaktowych kart, osobnych grubych czcionek dla wartości i nagłówków oraz wspólnej palety dla pulpitu, historii i ustawień. Na macOS odczytuje systemowe Arial / Arial Bold / Arial Black; jeśli ich brakuje, używa czcionek egui. Fonty systemowe nie są dołączane do paczki.
-
-Motyw oryginalny ma granatowe tło i turkusowy akcent, ciemny — grafit i miętę, a jasny — jasnoszare tło, białe karty i ciemny turkus. Systemowy wybiera jasną lub ciemną paletę i reaguje na zmianę motywu macOS. Zmiana języka i motywu obowiązuje po zapisaniu ustawień, bez restartu.
-
-Historia i ustawienia zajmują cały obszar okna z przyciskiem powrotu. Długie widoki można przewijać; wykres dla dłuższych okresów przewija się poziomo, zachowując czytelne etykiety. Tabela historii ma wyrównane kolumny i zaznaczenie sesji ze szczegółami.
-
-## Historia i ustawienia z Pythona
-
-Wersja Rust zapisuje własne dane tutaj:
 
 ```text
 ~/Library/Application Support/Gymtek Rust/
@@ -78,9 +57,11 @@ Wersja Rust zapisuje własne dane tutaj:
     telemetry-*.csv
 ```
 
-Przy pierwszym uruchomieniu kopiuje historię z `~/GymtekFTMS_logs/workouts.sqlite3` przez SQLite Backup API (uwzględnia WAL) i odczytuje ustawienia z `~/Library/Preferences/com.gymtekftms.GymtekDesktop.plist`. Oryginały pozostają nietknięte. Nie ma późniejszej dwukierunkowej synchronizacji. Dlatego zakończ Pythona przed pierwszym uruchomieniem nowej aplikacji.
+Opcjonalny `GYMTEK_DATA_DIR=/pełna/ścieżka` wskazuje inny katalog danych i wyłącza automatyczny import. Blokada pliku zapobiega uruchomieniu dwóch instancji na tej samej bazie.
 
-Opcjonalny `GYMTEK_DATA_DIR=/pełna/ścieżka` wskazuje inny katalog danych i wyłącza automatyczny import. Blokada pliku zapobiega uruchomieniu dwóch instancji Rust na tej samej bazie.
+### Import danych z Gymtek Desktop
+
+Jeśli na Macu zostały dane Gymtek Desktop, przy pierwszym uruchomieniu Treadmill Wizard może skopiować bazę `~/GymtekFTMS_logs/workouts.sqlite3` i odczytać ustawienia z `~/Library/Preferences/com.gymtekftms.GymtekDesktop.plist`. Przed importem zamknij Gymtek Desktop, aby zakończył zapis sesji. Zaimportowane dane są odtąd zapisywane w katalogu Treadmill Wizard.
 
 ## Testowanie i rozwój
 
@@ -104,7 +85,7 @@ GYMTEK_PREVIEW_THEME=light GYMTEK_PREVIEW=history cargo run --locked -- --smoke-
 GYMTEK_PREVIEW_THEME=original GYMTEK_PREVIEW_LANGUAGE=pl GYMTEK_PREVIEW=settings cargo run --locked -- --smoke-test --demo
 ```
 
-Testy obejmują kontrast palet, przełączanie motywów i reakcję na zmianę motywu systemu, zapis wszystkich opcji, a także rzeczywiste przykłady pakietów z wersji Python, kroki uzupełniające, brakujące dane, sesje START/STOP, reset licznika, północ, import historii, ustawienia, CSV/XLSX oraz sekwencję potwierdzeń FTMS. Testy nie zastępują próby z fizyczną bieżnią; sterowanie silnikiem w nowej implementacji wymaga jeszcze takiego sprawdzenia.
+Testy obejmują kontrast palet, przełączanie motywów i reakcję na zmianę motywu systemu, zapis wszystkich opcji, a także rzeczywiste przykłady pakietów FTMS, kroki uzupełniające, brakujące dane, sesje START/STOP, reset licznika, północ, import historii, ustawienia, CSV/XLSX oraz sekwencję potwierdzeń FTMS. Testy nie zastępują próby z fizyczną bieżnią; sterowanie silnikiem w nowej implementacji wymaga jeszcze takiego sprawdzenia.
 
 ## Paczka i ograniczenia wydania
 
@@ -121,7 +102,7 @@ Nie zweryfikowano wersji Windows/Linux. Ten etap obejmuje macOS. STOP w programi
 - `src/ftms.rs` — dekoder i integracja dystansu.
 - `src/store.rs` — SQLite, sesje, dzienne sumy i import.
 - `src/tray.rs` — pasek menu macOS.
-- `src/config.rs` — ustawienia, import preferencji Python.
+- `src/config.rs` — ustawienia i import preferencji Gymtek Desktop.
 - `src/export.rs` — eksport CSV/XLSX.
 
 Nazwa aplikacji to Treadmill Wizard. Identyfikator macOS i katalog danych `Gymtek Rust` pozostają dotychczasowe, dzięki czemu ustawienia, historia i tożsamość uprawnień Bluetooth są zachowane.
